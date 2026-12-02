@@ -30,6 +30,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     private boolean started = false;
     private boolean gameOver = false;
     private int score = 0;
+    private int highScore = 0;
 
     public GamePanel() {
         setPreferredSize(new java.awt.Dimension(800, 600));
@@ -61,6 +62,10 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
             if (!pipe.isPassed()
                     && pipe.getX() + pipe.getWidth() < bird.getX()) {
                 score++;
+                if (score > highScore) {
+                    highScore = score;
+                }
+
                 pipe.setPassed(true);
             }
 
@@ -92,6 +97,8 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         g.setColor(Color.WHITE);
         g.setFont(new Font("Arial", Font.BOLD, 30));
         g.drawString("Score: " + score, 20, 40);
+        g.setFont(new Font("Arial", Font.BOLD, 20));
+        g.drawString("Best: " + highScore, 20, 70);
         
         if (!started) {
             g.setColor(Color.WHITE);
@@ -103,9 +110,24 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         }
         
         if (gameOver) {
+            // Làm tối nền
+            g.setColor(new Color(0, 0, 0, 150));
+            g.fillRect(0, 0, 800, 600);
+
+            // Tiêu đề Game Over
             g.setColor(Color.RED);
-            g.setFont(new Font("Arial", Font.BOLD, 40));
-            g.drawString("GAME OVER", 270, 280);
+            g.setFont(new Font("Arial", Font.BOLD, 45));
+            g.drawString("GAME OVER", 260, 250);
+
+            // Hiển thị điểm
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 30));
+            g.drawString("Your Score: " + score, 300, 310);
+            g.drawString("Best Score: " + highScore, 300, 350);
+
+            // Hướng dẫn chơi lại
+            g.setFont(new Font("Arial", Font.BOLD, 20));
+            g.drawString("Press R to Restart", 300, 400);
         }
     }
 
