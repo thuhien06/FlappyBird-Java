@@ -50,4 +50,9 @@ public class Bird {
     public int getHeight() {
         return height;
     }
+    
+    public void reset() {
+    y = 250;
+    velocity = 0;
+}
 }

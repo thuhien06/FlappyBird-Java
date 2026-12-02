@@ -99,8 +99,12 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_SPACE) {
+        if (e.getKeyCode() == KeyEvent.VK_SPACE && !gameOver) {
             bird.jump();
+        }
+
+        if (e.getKeyCode() == KeyEvent.VK_R && gameOver) {
+            restartGame();
         }
     }
 
@@ -146,5 +150,20 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         }
 
         return false;
+    }
+    
+    private void restartGame() {
+        bird.reset();
+
+        score = 0;
+        gameOver = false;
+
+        pipes.clear();
+        pipes.add(new Pipe(800));
+        pipes.add(new Pipe(1100));
+        pipes.add(new Pipe(1400));
+
+        timer.start();
+        repaint();
     }
 }
