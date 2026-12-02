@@ -27,6 +27,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     private Bird bird;
     private Timer timer;
     private ArrayList<Pipe> pipes;
+    private boolean started = false;
     private boolean gameOver = false;
     private int score = 0;
 
@@ -45,11 +46,13 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         setFocusable(true);
 
         timer = new Timer(16, this);
-        timer.start();
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
+         if (!started || gameOver) {
+            return;
+        }
         bird.update();
 
         for (Pipe pipe : pipes) {
@@ -90,6 +93,15 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         g.setFont(new Font("Arial", Font.BOLD, 30));
         g.drawString("Score: " + score, 20, 40);
         
+        if (!started) {
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 45));
+            g.drawString("START", 320, 280);
+
+            g.setFont(new Font("Arial", Font.BOLD, 20));
+            g.drawString("Press R to play", 310, 320);
+        }
+        
         if (gameOver) {
             g.setColor(Color.RED);
             g.setFont(new Font("Arial", Font.BOLD, 40));
@@ -99,12 +111,15 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_SPACE && !gameOver) {
-            bird.jump();
+        if (e.getKeyCode() == KeyEvent.VK_R) {
+            if (!started || gameOver) {
+                restartGame();
+            }
         }
 
-        if (e.getKeyCode() == KeyEvent.VK_R && gameOver) {
-            restartGame();
+        if (e.getKeyCode() == KeyEvent.VK_SPACE
+                && started && !gameOver) {
+            bird.jump();
         }
     }
 
@@ -157,6 +172,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
         score = 0;
         gameOver = false;
+        started = true;
 
         pipes.clear();
         pipes.add(new Pipe(800));
