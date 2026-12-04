@@ -10,6 +10,16 @@
 <project name="FlappyBird" default="default" basedir=".">
     <description>Builds, tests, and runs the project FlappyBird.</description>
     <import file="nbproject/build-impl.xml"/>
+
+    <!-- Copy assets (ảnh, âm thanh) vào classpath để chúng được đóng gói vào jar
+         và AssetManager đọc được bằng getResourceAsStream("/assets/..."). -->
+    <target name="-post-compile">
+        <mkdir dir="${build.classes.dir}/assets"/>
+        <copy todir="${build.classes.dir}/assets" overwrite="true" failonerror="false">
+            <fileset dir="assets" includes="**/*" excludes="**/*.md"/>
+        </copy>
+    </target>
+
     <!--
 
     There exist several targets which are by default empty and which can be 

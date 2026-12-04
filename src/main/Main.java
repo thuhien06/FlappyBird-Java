@@ -19,7 +19,8 @@ public class Main {
         GamePanel gamePanel = new GamePanel();
 
         frame.add(gamePanel);
-        frame.setSize(800, 600);
+        // pack() để vùng vẽ đúng 800x600 (setSize tính cả thanh tiêu đề).
+        frame.pack();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationRelativeTo(null);
         frame.setResizable(false);
