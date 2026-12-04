@@ -43,6 +43,10 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     private int highScore = 0;
     private int tick = 0;
     private double bgOffsetX = 0;
+    
+    // Hiệu ứng rung màn hình
+    private int shakeFrames = 0;
+    private final int SHAKE_DURATION = 15;
 
     private final BufferedImage[] fairyFrames;
 
@@ -85,70 +89,91 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (!started || gameOver) {
-            return;
-        }
+    if (!started || gameOver) {
+        return;
+    }
 
-        tick++;
+    tick++;
+
+    // Chỉ cuộn background khi fairy chưa va chạm
+    if (!bird.isFalling()) {
         bgOffsetX += BG_SCROLL_SPEED;
+    }
 
-        // Fairy đang rơi sau va chạm
-        if (bird.isFalling()) {
-            bird.update();
+    // Giảm thời gian rung
+    if (shakeFrames > 0) {
+        shakeFrames--;
+    }
 
-            int groundY = 570; // Điều chỉnh theo vị trí mặt đất trong game
-
-            if (bird.isAtGround(groundY)) {
-                bird.land(groundY);
-                gameOver = true;
-                SoundManager.stopMusic();
-                timer.stop();
-            }
-
-            repaint();
-            return;
-        }
-
+    // Fairy đang rơi sau va chạm
+    if (bird.isFalling()) {
         bird.update();
 
-        for (Pipe pipe : pipes) {
-            pipe.setMovingVertically(score >= 15);
-            pipe.update();
+        // Điều chỉnh theo vị trí mặt đất trong game
+        int groundY = SCREEN_HEIGHT - 30;
 
-            int pipeCenterX = pipe.getX() + pipe.getWidth() / 2;
-            int birdCenterX = bird.getX() + bird.getWidth() / 2;
-
-            int offset = 60;
-
-            if (!pipe.isPassed() && pipeCenterX - offset < birdCenterX) {
-                score++;
-
-                if (score > highScore) {
-                    highScore = score;
-                }
-
-                pipe.setPassed(true);
-                SoundManager.play("score");
-            }
-
-            if (pipe.getX() + pipe.getWidth() < 0) {
-                pipe.reset(pipe.getX() + 900);
-            }
-        }
-
-        // Va chạm thì bắt đầu rơi, chưa GAME OVER ngay
-        if (checkCollision()) {
-            bird.startFalling();
+        if (bird.isAtGround(groundY, FAIRY_SIZE)) {
+            bird.land(groundY, FAIRY_SIZE);
+            gameOver = true;
+            SoundManager.stopMusic();
+            timer.stop();
         }
 
         repaint();
+        return;
     }
+
+    bird.update();
+
+    for (Pipe pipe : pipes) {
+        pipe.setMovingVertically(score >= 15);
+        pipe.update();
+
+        int pipeCenterX = pipe.getX() + pipe.getWidth() / 2;
+        int birdCenterX = bird.getX() + bird.getWidth() / 2;
+
+        int offset = 60;
+
+        if (!pipe.isPassed() && pipeCenterX - offset < birdCenterX) {
+            score++;
+
+            if (score > highScore) {
+                highScore = score;
+            }
+
+            pipe.setPassed(true);
+            SoundManager.play("score");
+        }
+
+        if (pipe.getX() + pipe.getWidth() < 0) {
+            pipe.reset(pipe.getX() + 900);
+        }
+    }
+
+    // Va chạm thì bắt đầu rơi, chưa GAME OVER ngay
+    if (checkCollision()) {
+        bird.startFalling();
+        
+        // Bắt đầu rung màn hình
+        shakeFrames = SHAKE_DURATION;
+    }
+
+    repaint();
+}
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
         Graphics2D g2 = (Graphics2D) g;
+        // Hiệu ứng rung màn hình
+        if (shakeFrames > 0) {
+            int shakeX = (int) (Math.sin(shakeFrames * 2.5) * 6);
+            int shakeY = (int) (Math.cos(shakeFrames * 2.5) * 4);
+
+            g2.translate(shakeX, shakeY);
+        }
+
         // Giữ asset pixel-art sắc nét khi phóng to.
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                 RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
@@ -185,6 +210,8 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
             // Hướng dẫn chơi lại
             drawText(g2, "Press R to Restart", 300, 400, fontHint, Color.WHITE);
         }
+        
+        g2.dispose();
     }
 
     private static final double[] BG_LAYER_PARALLAX = {0.25, 0.50, 0.80, 1.15, 1.50};

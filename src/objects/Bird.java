@@ -52,13 +52,14 @@ public class Bird {
     }
 
     // Kiểm tra chim đã chạm đất chưa
-    public boolean isAtGround(int groundY) {
-        return y + height >= groundY;
+    public boolean isAtGround(int groundY, int fairySize) {
+        int fairyBottom = getY() + height / 2 - fairySize / 2 + fairySize;
+        return fairyBottom >= groundY;
     }
 
     // Dừng chim tại mặt đất
-    public void land(int groundY) {
-        y = groundY - height;
+    public void land(int groundY, int fairySize) {
+        y = groundY - fairySize + fairySize / 2 - height / 2;
         velocity = 0;
     }
 
