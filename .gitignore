@@ -2,3 +2,10 @@
 /dist/
 /nbproject/private/
 *.class
+# Backup local
+FlappyBird-Java-main/
+FlappyBird-New-Backup/
+src-backup/
+nbproject-backup/
+build-backup.xml
+manifest-backup.mf

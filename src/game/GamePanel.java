@@ -20,6 +20,8 @@ import objects.Bird;
 import objects.Pipe;
 import java.util.ArrayList;
 import java.awt.Rectangle;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 /**
  *
@@ -68,6 +70,15 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
         addKeyListener(this);
         setFocusable(true);
+        
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (started && !gameOver) {
+                    bird.jump();
+                }
+            }
+        });
 
         timer = new Timer(16, this);
     }
