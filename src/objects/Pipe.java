@@ -33,6 +33,13 @@ public class Pipe {
 
     private int x;
     private int gapY;
+    private boolean movingVertically = false;
+    private int verticalDirection = 1;
+    private int verticalSpeed = 2;
+
+    private final int minGapY = 120;
+    private final int maxGapY = 350;
+
     private boolean passed = false;
     private int variant;
 
@@ -57,6 +64,20 @@ public class Pipe {
     // Di chuyển cây sang trái
     public void update() {
         x -= speed;
+
+        if (movingVertically) {
+            gapY += verticalSpeed * verticalDirection;
+
+            if (gapY <= minGapY) {
+                gapY = minGapY;
+                verticalDirection = 1;
+            }
+
+            if (gapY >= maxGapY) {
+                gapY = maxGapY;
+                verticalDirection = -1;
+            }
+        }
     }
 
     // Vẽ cây thông treo phía trên và cây thông mọc từ đất phía dưới
@@ -110,6 +131,10 @@ public class Pipe {
         gapY = randomGapY();
         passed = false;
         variant = random.nextInt(TOP_TREES.length);
+        
+        //khi chơi lại, đưa cây về trạng thái đưngs yên
+        movingVertically = false;
+        verticalDirection = 1;
     }
 
     public int getX() {
@@ -134,5 +159,10 @@ public class Pipe {
 
     public void setPassed(boolean passed) {
         this.passed = passed;
+    }
+    
+    //ham bat chuyen dong
+    public void setMovingVertically(boolean moving) {
+        movingVertically = moving;
     }
 }

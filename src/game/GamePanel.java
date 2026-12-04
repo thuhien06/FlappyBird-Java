@@ -88,43 +88,59 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         if (!started || gameOver) {
             return;
         }
+
         tick++;
         bgOffsetX += BG_SCROLL_SPEED;
+
+        // Fairy đang rơi sau va chạm
+        if (bird.isFalling()) {
+            bird.update();
+
+            int groundY = 570; // Điều chỉnh theo vị trí mặt đất trong game
+
+            if (bird.isAtGround(groundY)) {
+                bird.land(groundY);
+                gameOver = true;
+                SoundManager.stopMusic();
+                timer.stop();
+            }
+
+            repaint();
+            return;
+        }
 
         bird.update();
 
         for (Pipe pipe : pipes) {
+            pipe.setMovingVertically(score >= 15);
             pipe.update();
 
-// Cũ:
-// if (!pipe.isPassed()
-//         && pipe.getX() + pipe.getWidth() < bird.getX()) {
+            int pipeCenterX = pipe.getX() + pipe.getWidth() / 2;
+            int birdCenterX = bird.getX() + bird.getWidth() / 2;
 
-// Mới:
-        int pipeCenterX = pipe.getX() + pipe.getWidth() / 2;
-        int birdCenterX = bird.getX() + bird.getWidth() / 2;
-        
-        int offset = 60; 
-        if (!pipe.isPassed() && pipeCenterX - offset < birdCenterX) {
-            score++;
-        if (score > highScore) {
-            highScore = score;
-        }
+            int offset = 60;
 
-        pipe.setPassed(true);
-        SoundManager.play("score");
-        }
+            if (!pipe.isPassed() && pipeCenterX - offset < birdCenterX) {
+                score++;
+
+                if (score > highScore) {
+                    highScore = score;
+                }
+
+                pipe.setPassed(true);
+                SoundManager.play("score");
+            }
 
             if (pipe.getX() + pipe.getWidth() < 0) {
                 pipe.reset(pipe.getX() + 900);
             }
         }
 
+        // Va chạm thì bắt đầu rơi, chưa GAME OVER ngay
         if (checkCollision()) {
-            gameOver = true;
-            SoundManager.stopMusic();
-            timer.stop();
+            bird.startFalling();
         }
+
         repaint();
     }
 

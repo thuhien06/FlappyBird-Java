@@ -11,12 +11,16 @@ package objects;
 public class Bird {
     private int x;
     private double y;
-    private double velocity; //Vận tốc của chim
+    private double velocity;
+
     private final int width = 30;
     private final int height = 30;
 
-    private final double gravity = 0.5; //Lực trọng trường khiến chim rơi.
-    private final double jumpStrength = -8; //Lực đẩy chim lên khi nhấn SPACE.
+    private final double gravity = 0.5;
+    private final double jumpStrength = -8;
+
+    // Trạng thái rơi sau khi va chạm
+    private boolean falling = false;
 
     public Bird() {
         x = 150;
@@ -24,7 +28,7 @@ public class Bird {
         velocity = 0;
     }
 
-    // Cập nhật chuyển động của chim
+    // Cập nhật chuyển động
     public void update() {
         velocity += gravity;
         y += velocity;
@@ -32,7 +36,30 @@ public class Bird {
 
     // Chim bay lên
     public void jump() {
-        velocity = jumpStrength;
+        if (!falling) {
+            velocity = jumpStrength;
+        }
+    }
+
+    // Bắt đầu rơi khi va chạm cây
+    public void startFalling() {
+        falling = true;
+        velocity = 0;
+    }
+
+    public boolean isFalling() {
+        return falling;
+    }
+
+    // Kiểm tra chim đã chạm đất chưa
+    public boolean isAtGround(int groundY) {
+        return y + height >= groundY;
+    }
+
+    // Dừng chim tại mặt đất
+    public void land(int groundY) {
+        y = groundY - height;
+        velocity = 0;
     }
 
     public int getX() {
@@ -42,7 +69,7 @@ public class Bird {
     public int getY() {
         return (int) y;
     }
-    
+
     public int getWidth() {
         return width;
     }
@@ -50,9 +77,10 @@ public class Bird {
     public int getHeight() {
         return height;
     }
-    
+
     public void reset() {
-    y = 250;
-    velocity = 0;
-}
+        y = 250;
+        velocity = 0;
+        falling = false;
+    }
 }
